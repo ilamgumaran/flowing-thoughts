@@ -10,6 +10,7 @@ A way of looking at how attention, desire and identity shape what we experience,
 | [Interference](ApplicationDistaction.html) | Distraction and what fuels it |
 | [Identity](ApplicationWhoAmI.html) | "Who am I?" |
 | [Extreme States](ApplicationExtremeStates.html) | The framework under strong states |
+| [Why Emotions Rise](WhyEmotionsRise.html) | A companion essay: what moves us, what returns, and how we meet it. It changes the main essay in five places |
 | [Academic Parallels](ApplicationAcademicParallel.html) | How it relates to published research |
 | [Comparison to Other Studies](ComparisonToOtherStudies.html) | A shorter overview |
 | [தமிழ்](TamilVersionV1.html) | Tamil edition |
