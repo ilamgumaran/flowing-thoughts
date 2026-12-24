@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Quiet Between Bells — Manuscript</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --page-bg: #f7f6f3;
+  --fg: #1a1a1a;
+  --muted: #5a5a5a;
+  --faint: #888;
+  --line: #d8d4cd;
+  --accent: #1a3a6e;
+  --accent-light: #e8edf6;
+  --code-bg: #f4f2ee;
+  --highlight: #fffbe6;
+  --serif: Georgia, Cambria, "Times New Roman", Times, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+  --mono: "Menlo", "Consolas", "Courier New", monospace;
+  --radius: 4px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--page-bg);
+  color: var(--fg);
+  font: 17px/1.75 var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Site nav */
+.site-nav {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  font: 13px/1 var(--sans);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-height: 42px;
+}
+.site-nav a { color: var(--muted); text-decoration: none; padding: 5px 8px; border-radius: var(--radius); white-space: nowrap; }
+.site-nav a:hover { color: var(--accent); background: var(--accent-light); }
+.site-nav a.active { font-weight: 700; color: var(--accent); }
+.site-nav .sep { color: var(--line); padding: 0 2px; user-select: none; }
+
+/* Reader layout */
+.reader-wrap {
+  max-width: 700px;
+  margin: 28px auto 60px;
+}
+@media (max-width: 760px) { .reader-wrap { margin: 12px auto 40px; padding: 0 8px; } }
+
+/* Reader header card */
+.reader-header {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 24px 28px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.reader-kicker {
+  font: 11px/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+  margin: 0 0 8px;
+}
+.reader-title {
+  font: bold 1.7rem/1.2 var(--serif);
+  letter-spacing: -.02em;
+  margin: 0 0 6px;
+  color: var(--fg);
+}
+.reader-subtitle {
+  font: italic .95rem/1.45 var(--serif);
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+/* Meta pills */
+.meta-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1 var(--sans);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  border-radius: 2px;
+  color: var(--muted);
+}
+.meta-pill b { color: var(--fg); }
+
+/* Buttons */
+.btn {
+  appearance: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font: 13px/1 var(--sans);
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: #b0a898; }
+.btn:active { transform: translateY(1px); }
+
+.reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* TOC nav */
+nav.toc {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+nav.toc h2 {
+  font: 700 11px/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--faint);
+  margin: 0 0 12px;
+}
+.tocgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tocgrid a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  text-decoration: none;
+  color: var(--fg);
+  font: 13px/1.3 var(--sans);
+}
+.tocgrid a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.tocgrid .toc-n { font: 11px/1 var(--mono); color: var(--faint); white-space: nowrap; }
+@media (max-width: 760px) { .tocgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tocgrid { grid-template-columns: 1fr; } }
+
+/* Page cards */
+.page-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 20px 28px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  scroll-margin-top: 56px;
+}
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font: 12px/1 var(--sans);
+  color: var(--faint);
+}
+.page-num { font-weight: 700; color: var(--fg); font-size: 13px; }
+.page-anchor { color: var(--faint); text-decoration: none; font-family: var(--mono); font-size: .8rem; }
+.page-anchor:hover { color: var(--accent); }
+.page-text {
+  font: 18px/1.8 var(--serif);
+  white-space: pre-line;
+  margin: 0;
+}
+
+/* Illustration prompts */
+.illus-prompt {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  font: 13px/1 var(--sans);
+}
+.illus-prompt summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--faint);
+  list-style: none;
+  background: var(--code-bg);
+}
+.illus-prompt summary::-webkit-details-marker { display: none; }
+.illus-prompt-body {
+  padding: 10px 12px;
+  font: 13px/1.6 var(--sans);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+
+/* Concept panel / aside */
+.concept-panel {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  font: 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+/* Two-column layout (cover / back matter) */
+.two {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 14px;
+  align-items: start;
+  margin-top: 10px;
+}
+@media (max-width: 600px) { .two { grid-template-columns: 1fr; } }
+
+/* Aside / KV */
+.aside {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+.aside h3 { font: 700 13px/1.3 var(--sans); margin: 0 0 8px; color: var(--fg); }
+.aside p { font: 13px/1.5 var(--sans); color: var(--muted); margin: 0 0 10px; }
+.kv { display: grid; gap: 6px; }
+.kv .row { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.kv code { font: 12px/1.4 var(--mono); color: var(--fg); flex-shrink: 0; }
+.kv span { font: 12px/1.4 var(--sans); color: var(--muted); text-align: right; }
+
+.divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+/* Text block used in cover/back-matter */
+.text-block {
+  font: 17px/1.75 var(--serif);
+  color: var(--fg);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* Toggle visibility classes */
+body.hide-prompts .illus-prompt { display: none; }
+body.hide-notes .notes { display: none; }
+
+.footer {
+  margin-top: 24px;
+  color: var(--faint);
+  font: 12px/1.6 var(--sans);
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media print {
+  .site-nav { display: none !important; }
+  body { background: white; }
+  .reader-controls, nav.toc { display: none !important; }
+  .reader-wrap { padding: 0; max-width: none; }
+  .page-card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  .illus-prompt { border: 1px dashed #bbb; background: #fafafa; }
+  .text-block { background: #fff; border: 1px solid #ddd; }
+}
+  </style>
+</head>
+<body id="top">
+
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="site-nav-inner">
+    <a href="index.html">Framework</a>
+    <span class="sep">·</span>
+    <a href="ApplicationAcademicParallel.html">Academic Parallels</a>
+    <span class="sep">·</span>
+    <a href="ApplicationDistaction.html">Interference</a>
+    <span class="sep">·</span>
+    <a href="ApplicationWhoAmI.html">Identity</a>
+    <span class="sep">·</span>
+    <a href="ApplicationExtremeStates.html">Extreme States</a>
+    <span class="sep">·</span>
+    <a href="ComparisonToOtherStudies.html">Overview</a>
+    <span class="sep">·</span>
+    <a href="StoriesChildOld.html">Story: Quiet Bells</a>
+    <span class="sep">·</span>
+    <a href="StoriesChildSchool.html">Story: Strings</a>
+    <span class="sep">·</span>
+    <a href="StoryChild2.html" class="active">Story: Draft</a>
+    <span class="sep">·</span>
+    <a href="TamilVersionV1.html">தமிழ்</a>
+  </div>
+</nav>
+
+<div class="reader-wrap">
+
+  <div class="reader-header">
+    <p class="reader-kicker">Resonant Cognition Series &mdash; Manuscript with Illustration Prompts</p>
+    <h1 class="reader-title">The Quiet Between Bells</h1>
+    <p class="reader-subtitle">A Story About Boredom, Waiting, and the Space Inside a Day &mdash; Single-page manuscript</p>
+    <div class="meta-pills">
+      <span class="meta-pill"><b>Target</b> Ages 8&ndash;11 (3rd&ndash;5th grade)</span>
+      <span class="meta-pill"><b>Length</b> 24 pages (+ optional back matter)</span>
+      <span class="meta-pill"><b>Core concept</b> Null (&#x00D8;) as &ldquo;nothing tugging right now&rdquo;</span>
+    </div>
+    <div class="reader-controls" aria-label="Page controls">
+      <button class="btn" id="togglePrompts" type="button" aria-pressed="false">Hide illustration prompts</button>
+      <button class="btn" id="toggleNotes" type="button" aria-pressed="false">Hide production notes</button>
+      <button class="btn" id="expandAll" type="button">Expand all prompts</button>
+      <button class="btn" id="collapseAll" type="button">Collapse all prompts</button>
+      <button class="btn" id="printBtn" type="button">Print</button>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Table of Contents</h2>
+    <div class="tocgrid">
+      <a href="#cover"><span class="toc-t">Cover</span><span class="toc-n">COVER</span></a>
+      <a href="#p1"><span class="toc-t">Title Page</span><span class="toc-n">p.1</span></a>
+      <a href="#p2"><span class="toc-t">No strings tugging</span><span class="toc-n">p.2</span></a>
+      <a href="#p3"><span class="toc-t">Nice&hellip; then strange</span><span class="toc-n">p.3</span></a>
+      <a href="#p4"><span class="toc-t">Early to class</span><span class="toc-n">p.4</span></a>
+      <a href="#p5"><span class="toc-t">&ldquo;Do something.&rdquo;</span><span class="toc-n">p.5</span></a>
+      <a href="#p6"><span class="toc-t">The boredom string</span><span class="toc-n">p.6</span></a>
+      <a href="#p7"><span class="toc-t">Other kids&rsquo; worlds</span><span class="toc-n">p.7</span></a>
+      <a href="#p8"><span class="toc-t">&ldquo;Fix it fast.&rdquo;</span><span class="toc-n">p.8</span></a>
+      <a href="#p9"><span class="toc-t">Helper Strings aren&rsquo;t bosses</span><span class="toc-n">p.9</span></a>
+      <a href="#p10"><span class="toc-t">Notice. Name. Loosen.</span><span class="toc-n">p.10</span></a>
+      <a href="#p11"><span class="toc-t">Still boring</span><span class="toc-n">p.11</span></a>
+      <a href="#p12"><span class="toc-t">Talking to Jay</span><span class="toc-n">p.12</span></a>
+      <a href="#p13"><span class="toc-t">Puppy brain</span><span class="toc-n">p.13</span></a>
+      <a href="#p14"><span class="toc-t">&ldquo;Give me a job!&rdquo;</span><span class="toc-n">p.14</span></a>
+      <a href="#p15"><span class="toc-t">Quiet can be a job</span><span class="toc-n">p.15</span></a>
+      <a href="#p16"><span class="toc-t">The question</span><span class="toc-n">p.16</span></a>
+      <a href="#p17"><span class="toc-t">Lunch line</span><span class="toc-n">p.17</span></a>
+      <a href="#p18"><span class="toc-t">Mini inner worlds</span><span class="toc-n">p.18</span></a>
+      <a href="#p19"><span class="toc-t">Not about Maya</span><span class="toc-n">p.19</span></a>
+      <a href="#p20"><span class="toc-t">Quiet sounds</span><span class="toc-n">p.20</span></a>
+      <a href="#p21"><span class="toc-t">&ldquo;Okay. You can be here.&rdquo;</span><span class="toc-n">p.21</span></a>
+      <a href="#p22"><span class="toc-t">Reset between bells</span><span class="toc-n">p.22</span></a>
+      <a href="#p23"><span class="toc-t">The job is resting</span><span class="toc-n">p.23</span></a>
+      <a href="#p24"><span class="toc-t">Quiet can breathe</span><span class="toc-n">p.24</span></a>
+      <a href="#back-matter"><span class="toc-t">Back matter (optional)</span><span class="toc-n">NOTE</span></a>
+    </div>
+  </nav>
+
+  <main aria-label="Manuscript content">
+
+    <!-- COVER -->
+    <section class="page-card" id="cover">
+      <div class="page-head">
+        <span class="page-num">COVER</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <div class="two">
+        <div>
+          <p class="text-block"><b>Title:</b> The Quiet Between Bells
+<b>Subtitle:</b> A Story About Boredom, Waiting, and the Space Inside a Day</p>
+          <details class="illus-prompt" open>
+            <summary>Illustration prompt</summary>
+            <div class="illus-prompt-body">School hallway with lockers. Two bell icons (or a clock and a bell) lightly glowing. Maya stands calmly near a window. Around her, faint "helper strings" drift, but they are loose. The scene feels still and spacious, not lonely.</div>
+          </details>
+        </div>
+        <aside class="aside" aria-label="Core concept quick reference">
+          <h3>Core concept: Null (&#x00D8;)</h3>
+          <p><b>Null (&#x00D8;)</b> means &ldquo;nothing tugging right now.&rdquo; It is not empty in a scary way; it is a safe baseline when no urgency is running.</p>
+          <div class="kv" role="list">
+            <div class="row" role="listitem"><code>&#x00D8;</code><span>No loop running (quiet baseline)</span></div>
+            <div class="row" role="listitem"><code>&#x2298;</code><span>Interference loops</span></div>
+            <div class="row" role="listitem"><code>·</code><span>Awareness resting in quiet</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAGE 1 -->
+    <section class="page-card" id="p1">
+      <div class="page-head">
+        <span class="page-num">Page 1 &mdash; Title Page</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">The Quiet Between Bells</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Simple image: a school clock, a hallway, a bench by a window, soft light.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page-card" id="p2">
+      <div class="page-head">
+        <span class="page-num">Page 2</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">After learning about Helper Strings, Maya noticed something else.
+Sometimes… there were no strings tugging at all.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Maya sitting on a bench; strings barely visible and slack, floating like gentle ribbons.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page-card" id="p3">
+      <div class="page-head">
+        <span class="page-num">Page 3</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">At first, that felt nice.
+Then it felt… strange.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Split-panel: left side Maya smiling softly; right side Maya with a puzzled expression, a tiny "?" above her head.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="page-card" id="p4">
+      <div class="page-head">
+        <span class="page-num">Page 4</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">One morning, Maya arrived early to class.
+The room was quiet. The teacher wasn't there yet.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Empty classroom with morning light. Desks neat. Maya standing at the doorway.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section class="page-card" id="p5">
+      <div class="page-head">
+        <span class="page-num">Page 5</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Nothing was wrong.
+Nothing needed fixing.
+But Maya's brain whispered, "Do something."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">A small whisper bubble near Maya's head: "Do something." No scary tone—just insistent.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 6 -->
+    <section class="page-card" id="p6">
+      <div class="page-head">
+        <span class="page-num">Page 6</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">A new string appeared—not tight, but itchy.
+It whispered, "This is boring."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">A fuzzy, wiggly string (different texture than the others) hovering near Maya's shoulder. Label-free, but visually "itchy."</div>
+      </details>
+    </section>
+
+    <!-- PAGE 7 -->
+    <section class="page-card" id="p7">
+      <div class="page-head">
+        <span class="page-num">Page 7</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya looked around.
+Other kids were doing their own things:
+shuffling papers, tying shoes, staring at the clock.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Several kids in the room, each in their own little world. Small "spotlights" suggested faintly above each child.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 8 -->
+    <section class="page-card" id="p8">
+      <div class="page-head">
+        <span class="page-num">Page 8</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya thought, "Maybe they're bored too."
+Then her itchy string whispered, "Fix it fast."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Itchy string tugging gently toward Maya's backpack pocket (where a phone might be). Maya's hand hovering.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 9 -->
+    <section class="page-card" id="p9">
+      <div class="page-head">
+        <span class="page-num">Page 9</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya reached for her phone.
+Then she stopped.
+She remembered:
+Helper Strings aren't bosses.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Maya's hand midway to the phone; a small memory bubble of Book 1: "Notice. Name. Loosen."</div>
+      </details>
+    </section>
+
+    <!-- PAGE 10 -->
+    <section class="page-card" id="p10">
+      <div class="page-head">
+        <span class="page-num">Page 10</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya tried her three tiny steps:
+Notice. Name. Loosen.
+She named the itchy feeling:
+"This is the boredom string."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Three small corner icons: eye (Notice), tag (Name), open hand (Loosen). The itchy string gets a gentle little "boredom" tag (subtle).</div>
+      </details>
+    </section>
+
+    <!-- PAGE 11 -->
+    <section class="page-card" id="p11">
+      <div class="page-head">
+        <span class="page-num">Page 11</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">But the boredom string didn't disappear.
+It said, "Still boring."
+Maya sighed.
+"So… what am I supposed to do now?"</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Maya sitting at her desk, chin in hand, looking slightly annoyed but curious. String floats nearby.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 12 -->
+    <section class="page-card" id="p12">
+      <div class="page-head">
+        <span class="page-num">Page 12</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">After school, Maya told her brother Jay,
+"I hate waiting. My brain feels itchy."
+Jay nodded.
+"That makes sense."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Home scene: Maya on couch, Jay nearby with a calm expression, maybe holding a snack or book.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 13 -->
+    <section class="page-card" id="p13">
+      <div class="page-head">
+        <span class="page-num">Page 13</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Jay said, "Your brain is like a puppy.
+When it has energy and no job, it chews your shoelaces."
+Maya blinked.
+"My brain is a puppy?"</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Cute metaphor illustration: a friendly puppy tugging shoelaces while Maya laughs. Keep it playful, not silly.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 14 -->
+    <section class="page-card" id="p14">
+      <div class="page-head">
+        <span class="page-num">Page 14</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Jay said, "Boredom is the puppy saying,
+'Give me a job!'"
+Maya asked, "But what if there's no job?"</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Jay pointing gently to the "puppy brain" metaphor. A small thought bubble: puppy sitting, looking expectant.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 15 -->
+    <section class="page-card" id="p15">
+      <div class="page-head">
+        <span class="page-num">Page 15</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Jay said, "Then you teach the puppy something new:
+Quiet can be a job too."
+Maya frowned.
+"That sounds impossible."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Jay calmly holding up one finger like, "Try this idea." Maya skeptical but listening.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 16 -->
+    <section class="page-card" id="p16">
+      <div class="page-head">
+        <span class="page-num">Page 16</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Jay said, "Here's a question to try:
+Is something wrong… or is it just quiet?"
+Maya repeated it softly.
+"Just quiet…"</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Text of the question shown clearly in the illustration as a gentle banner. Maya's face softens a bit.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 17 -->
+    <section class="page-card" id="p17">
+      <div class="page-head">
+        <span class="page-num">Page 17</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">The next day, Maya waited in the lunch line.
+The boredom string showed up again.
+It whispered, "This takes forever."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Cafeteria line. Kids fidgeting. Maya with a wiggly boredom string hovering.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 18 -->
+    <section class="page-card" id="p18">
+      <div class="page-head">
+        <span class="page-num">Page 18</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya tried Jay's question:
+"Is something wrong… or is it just quiet?"
+She looked around.
+A kid was practicing a joke.
+Another kid was worrying about math.
+Someone was looking for their friend.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Little mini-panels showing other kids' inner worlds: thought bubbles like "Math test," "Where's Sam?" "Hope my joke works."</div>
+      </details>
+    </section>
+
+    <!-- PAGE 19 -->
+    <section class="page-card" id="p19">
+      <div class="page-head">
+        <span class="page-num">Page 19</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya realized:
+Most people weren't thinking about Maya at all.
+They were busy with their own stuff.
+That thought made the line feel… lighter.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Maya's shoulders drop slightly. The boredom string becomes less fuzzy, more relaxed.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 20 -->
+    <section class="page-card" id="p20">
+      <div class="page-head">
+        <span class="page-num">Page 20</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya listened to the quiet parts:
+trays clinking, shoes squeaking, someone humming.
+Nothing exciting.
+But nothing scary.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Close-up sensory scene: little sound-icons (clink, squeak, hum). Maya attentive but not intense.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 21 -->
+    <section class="page-card" id="p21">
+      <div class="page-head">
+        <span class="page-num">Page 21</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">The boredom string whispered, "Still boring."
+Maya smiled a tiny bit and thought,
+"Okay. You can be here."
+And the itchiness softened.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Maya smiling slightly. The fuzzy string loosens, floating beside her like a calm ribbon.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 22 -->
+    <section class="page-card" id="p22">
+      <div class="page-head">
+        <span class="page-num">Page 22</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Later, when class started, Maya noticed something surprising:
+The quiet between bells helped her feel ready.
+Like a little reset.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Bell icon fades; teacher enters; kids settle. Maya looks steady and prepared, not rushed.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 23 -->
+    <section class="page-card" id="p23">
+      <div class="page-head">
+        <span class="page-num">Page 23</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">That night, Maya told Jay,
+"I think boredom is my brain asking for a job."
+Jay nodded.
+"And sometimes the job is… resting."</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Evening scene: Maya brushing teeth or packing bag calmly. Jay leaning in doorway, gentle smile.</div>
+      </details>
+    </section>
+
+    <!-- PAGE 24 -->
+    <section class="page-card" id="p24">
+      <div class="page-head">
+        <span class="page-num">Page 24 &mdash; Ending</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <p class="page-text">Maya didn't chase the quiet away.
+She learned that quiet isn't empty.
+Quiet is the space where the day can breathe.</p>
+      <details class="illus-prompt">
+        <summary>Illustration prompt</summary>
+        <div class="illus-prompt-body">Final warm image: Maya by a window, looking out at the sky. A faint breath-like swirl in the air. Strings present but loose and peaceful.</div>
+      </details>
+    </section>
+
+    <!-- BACK MATTER -->
+    <section class="page-card" id="back-matter">
+      <div class="page-head">
+        <span class="page-num">BACK MATTER (Optional 1-page)</span>
+        <a class="page-anchor" href="#top">&#8593; Top</a>
+      </div>
+      <div class="two">
+        <div>
+          <p class="text-block"><b>Parents/Adults Note (Minimal, Helpful)</b>
+This story introduces "boredom" as a normal signal of unused mental energy—not a problem to fight. The child-friendly question is: "Is something wrong, or is it just quiet?" Quiet (Null) is the baseline when no urgency is running. The story reinforces that quiet is safe and functional.
+
+<b>Optional symbol map (for adults only):</b>
+Interference loops: &#x2298;
+No loop running (quiet baseline): &#x00D8;
+Awareness resting in quiet: ·</p>
+
+          <details class="illus-prompt">
+            <summary>Illustration prompt</summary>
+            <div class="illus-prompt-body">Simple diagram: Maya in a calm bubble labeled "quiet space," with a small fuzzy "boredom string" floating nearby, becoming relaxed.</div>
+          </details>
+
+          <div class="divider"></div>
+
+          <div class="notes">
+            <p class="text-block"><b>QUICK PRODUCTION NOTES (Consistency)</b>
+
+Make the "boredom string" visually distinct: fuzzy/itchy at first, then smoothing out
+Show other kids' inner worlds to reduce "everyone is judging me" assumptions
+Keep quiet scenes warm, not lonely: quiet as safe space, not isolation</p>
+          </div>
+        </div>
+
+        <aside class="aside notes" aria-label="Consistency checklist">
+          <h3>Consistency checklist</h3>
+          <p>Use these as a quick QA pass when illustrating and laying out the pages.</p>
+          <div class="kv" role="list">
+            <div class="row" role="listitem"><code>Boredom string</code><span>Starts fuzzy/itchy; gradually smooths and loosens</span></div>
+            <div class="row" role="listitem"><code>Other kids&rsquo; thoughts</code><span>Show &ldquo;inner worlds&rdquo; to reduce social threat assumptions</span></div>
+            <div class="row" role="listitem"><code>Quiet scenes</code><span>Warm, spacious, safe&mdash;never lonely or isolating</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="footer">
+      Tip: Use your browser&rsquo;s Print dialog to export to PDF. The &ldquo;Hide illustration prompts&rdquo; toggle is useful for printing a text-only draft.<br>
+      <strong>Resonant Cognition</strong> &middot; <a href="index.html">ilamgumaran.github.io/flowing-thoughts</a>
+    </div>
+
+  </main>
+</div><!-- /reader-wrap -->
+
+<script>
+  (function(){
+    const body = document.body;
+
+    const btnPrompts = document.getElementById('togglePrompts');
+    const btnNotes = document.getElementById('toggleNotes');
+    const btnExpand = document.getElementById('expandAll');
+    const btnCollapse = document.getElementById('collapseAll');
+    const btnPrint = document.getElementById('printBtn');
+
+    function setBtnState(btn, pressed, labelWhenOn, labelWhenOff){
+      btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      btn.textContent = pressed ? labelWhenOn : labelWhenOff;
+    }
+
+    // Prompts toggle
+    btnPrompts.addEventListener('click', function(){
+      const hidden = body.classList.toggle('hide-prompts');
+      setBtnState(btnPrompts, hidden, 'Show illustration prompts', 'Hide illustration prompts');
+    });
+
+    // Notes toggle
+    btnNotes.addEventListener('click', function(){
+      const hidden = body.classList.toggle('hide-notes');
+      setBtnState(btnNotes, hidden, 'Show production notes', 'Hide production notes');
+    });
+
+    // Expand/collapse all prompts (details elements within .illus-prompt)
+    function setAllDetails(open){
+      const details = document.querySelectorAll('.illus-prompt');
+      details.forEach(function(d){ d.open = !!open; });
+    }
+
+    btnExpand.addEventListener('click', function(){ setAllDetails(true); });
+    btnCollapse.addEventListener('click', function(){ setAllDetails(false); });
+
+    // Print
+    btnPrint.addEventListener('click', function(){ window.print(); });
+
+    // Initialize label states to match defaults (not hidden)
+    setBtnState(btnPrompts, false, 'Show illustration prompts', 'Hide illustration prompts');
+    setBtnState(btnNotes, false, 'Show production notes', 'Hide production notes');
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Strings at School</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --page-bg: #f7f6f3;
+  --fg: #1a1a1a;
+  --muted: #5a5a5a;
+  --faint: #888;
+  --line: #d8d4cd;
+  --accent: #1a3a6e;
+  --accent-light: #e8edf6;
+  --code-bg: #f4f2ee;
+  --serif: Georgia, Cambria, "Times New Roman", Times, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+  --mono: "Menlo", "Consolas", "Courier New", monospace;
+  --radius: 4px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: var(--page-bg);
+  color: var(--fg);
+  font: 17px/1.75 var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Site nav */
+.site-nav {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  font: 13px/1 var(--sans);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-height: 42px;
+}
+.site-nav a { color: var(--muted); text-decoration: none; padding: 5px 8px; border-radius: var(--radius); white-space: nowrap; }
+.site-nav a:hover { color: var(--accent); background: var(--accent-light); }
+.site-nav a.active { font-weight: 700; color: var(--accent); }
+.site-nav .sep { color: var(--line); padding: 0 2px; user-select: none; }
+
+/* Reader layout */
+.reader-wrap {
+  max-width: 700px;
+  margin: 28px auto 60px;
+}
+@media (max-width: 760px) { .reader-wrap { margin: 12px auto 40px; padding: 0 8px; } }
+
+/* Reader header card */
+.reader-header {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 24px 28px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.reader-kicker {
+  font: 11px/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+  margin: 0 0 8px;
+}
+.reader-title {
+  font: bold 1.7rem/1.2 var(--serif);
+  letter-spacing: -.02em;
+  margin: 0 0 6px;
+  color: var(--fg);
+}
+.reader-subtitle {
+  font: italic .95rem/1.45 var(--serif);
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.btn-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  appearance: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font: 13px/1 var(--sans);
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: #b0a898; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: default; transform: none; }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #153060; border-color: #153060; }
+
+/* Segmented control */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--bg); }
+.seg button { appearance: none; background: transparent; border: none; padding: 7px 11px; cursor: pointer; font: 13px/1 var(--sans); color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+
+/* Page counter pill */
+.page-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: 12px/1 var(--sans);
+  color: var(--muted);
+}
+.page-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* TOC details */
+.toc-details {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  font: 13px/1 var(--sans);
+}
+.toc-details summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--muted);
+  list-style: none;
+}
+.toc-details summary::-webkit-details-marker { display: none; }
+.toc-details summary:hover { color: var(--accent); }
+.toc-body {
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+.toc-tip { font-size: .85rem; color: var(--faint); margin-bottom: 8px; }
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.toc-grid a {
+  display: block;
+  text-align: center;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: .85rem;
+}
+.toc-grid a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+@media (max-width: 520px) { .toc-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Page cards */
+.page-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 20px 28px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font: 12px/1 var(--sans);
+  color: var(--faint);
+}
+.page-num { font-weight: 700; color: var(--fg); font-size: 13px; }
+.page-anchor { color: var(--faint); text-decoration: none; font-family: var(--mono); font-size: .8rem; }
+.page-anchor:hover { color: var(--accent); }
+.page-text {
+  font: 18px/1.8 var(--serif);
+  white-space: pre-line;
+  margin: 0;
+}
+
+/* Paged mode: hide non-current */
+body[data-mode="page"] .page-card { display: none; }
+body[data-mode="page"] .page-card.is-current { display: block; }
+
+/* Bottom controls */
+.reader-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 0;
+}
+
+/* Note in header */
+.reader-note {
+  font: 12px/1.5 var(--sans);
+  color: var(--faint);
+  margin-top: 10px;
+}
+
+@media print {
+  .site-nav { display: none !important; }
+  .reader-controls, .reader-footer, .toc-details { display: none !important; }
+  body { background: white; }
+  .page-card { box-shadow: none; border: 1px solid #ddd; margin-bottom: 20px; }
+  body[data-mode="page"] .page-card { display: block !important; }
+}
+  </style>
+</head>
+<body data-mode="page">
+
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="site-nav-inner">
+    <a href="index.html">Framework</a>
+    <span class="sep">·</span>
+    <a href="ApplicationAcademicParallel.html">Academic Parallels</a>
+    <span class="sep">·</span>
+    <a href="ApplicationDistaction.html">Interference</a>
+    <span class="sep">·</span>
+    <a href="ApplicationWhoAmI.html">Identity</a>
+    <span class="sep">·</span>
+    <a href="ApplicationExtremeStates.html">Extreme States</a>
+    <span class="sep">·</span>
+    <a href="ComparisonToOtherStudies.html">Overview</a>
+    <span class="sep">·</span>
+    <a href="StoriesChildOld.html">Story: Quiet Bells</a>
+    <span class="sep">·</span>
+    <a href="StoriesChildSchool.html" class="active">Story: Strings</a>
+    <span class="sep">·</span>
+    <a href="StoryChild2.html">Story: Draft</a>
+    <span class="sep">·</span>
+    <a href="TamilVersionV1.html">தமிழ்</a>
+  </div>
+</nav>
+
+<div class="reader-wrap">
+  <div class="reader-header">
+    <p class="reader-kicker">Resonant Cognition Series &mdash; Children's Story</p>
+    <h1 class="reader-title">The Strings at School</h1>
+    <p class="reader-subtitle">A Story About Friends, Teasing, and Knowing What's Real &mdash; Ages ~9&ndash;11</p>
+    <div class="reader-controls">
+      <div class="btn-group">
+        <button class="btn" id="prevBtn" type="button" aria-label="Previous page">Previous</button>
+        <button class="btn btn-primary" id="nextBtn" type="button" aria-label="Next page">Next</button>
+        <span class="page-pill" aria-live="polite"><span class="page-dot"></span><span id="where">Page 1 of 30</span></span>
+      </div>
+      <div class="btn-group">
+        <div class="seg" role="group" aria-label="Reading mode">
+          <button id="modePage" type="button" aria-pressed="true">Page</button>
+          <button id="modeScroll" type="button" aria-pressed="false">Scroll</button>
+        </div>
+        <button class="btn" id="tocBtn" type="button">Contents</button>
+        <button class="btn" id="printBtn" type="button">Print</button>
+      </div>
+    </div>
+    <details class="toc-details" id="toc">
+      <summary>Table of contents</summary>
+      <div class="toc-body">
+        <p class="toc-tip">In Page View, jumping updates the reader. In Scroll View, it scrolls to the page.</p>
+        <div class="toc-grid" id="tocGrid" aria-label="Page links"></div>
+      </div>
+    </details>
+    <p class="reader-note">Keyboard: Left/Right arrows to navigate. Add <code>#p12</code> to URL to open page 12.</p>
+  </div>
+
+  <main id="book" aria-label="Story pages">
+
+    <section class="page-card" id="p1" data-page="1">
+      <div class="page-head">
+        <span class="page-num">Page 1</span>
+        <a class="page-anchor" href="#p1">#p1</a>
+      </div>
+      <p class="page-text">Maya was in 5th grade, and school felt like a hallway with a hundred doors.
+Every day, she wondered:
+Which door do I open?
+Which one do I avoid?</p>
+    </section>
+
+    <section class="page-card" id="p2" data-page="2">
+      <div class="page-head">
+        <span class="page-num">Page 2</span>
+        <a class="page-anchor" href="#p2">#p2</a>
+      </div>
+      <p class="page-text">Maya had two best friends, Lila and Tessa.
+They had a lunch table. They had inside jokes.
+They had a "we always sit together" kind of feeling.
+And Maya liked that feeling.
+It felt safe.</p>
+    </section>
+
+    <section class="page-card" id="p3" data-page="3">
+      <div class="page-head">
+        <span class="page-num">Page 3</span>
+        <a class="page-anchor" href="#p3">#p3</a>
+      </div>
+      <p class="page-text">But lately, some new kids had started sitting nearby.
+Kids Maya thought seemed funny. Kind. Interesting.
+Maya wanted to talk to them.
+Then another feeling tugged her back.
+What if Lila and Tessa think I'm leaving?</p>
+    </section>
+
+    <section class="page-card" id="p4" data-page="4">
+      <div class="page-head">
+        <span class="page-num">Page 4</span>
+        <a class="page-anchor" href="#p4">#p4</a>
+      </div>
+      <p class="page-text">That morning, Maya felt it again.
+Strings.
+She didn't see them with her eyes, but she felt them in her chest.
+One string tugged and whispered:
+"Stay. Don't risk it."
+Another string tugged and whispered:
+"Go. Try something new."</p>
+    </section>
+
+    <section class="page-card" id="p5" data-page="5">
+      <div class="page-head">
+        <span class="page-num">Page 5</span>
+        <a class="page-anchor" href="#p5">#p5</a>
+      </div>
+      <p class="page-text">At recess, Maya walked toward the swings.
+A group of kids was laughing.
+Then she heard it.
+"Why does Maya always walk like that?" someone said.
+Another kid giggled.
+Maya's stomach tightened.</p>
+    </section>
+
+    <section class="page-card" id="p6" data-page="6">
+      <div class="page-head">
+        <span class="page-num">Page 6</span>
+        <a class="page-anchor" href="#p6">#p6</a>
+      </div>
+      <p class="page-text">A new string snapped tight inside her.
+It whispered:
+"They're judging you."
+Another string whispered:
+"Judge them back. Decide if they're mean."
+Another whispered:
+"Fix yourself so they stop."
+Maya felt pulled in three directions at once.</p>
+    </section>
+
+    <section class="page-card" id="p7" data-page="7">
+      <div class="page-head">
+        <span class="page-num">Page 7</span>
+        <a class="page-anchor" href="#p7">#p7</a>
+      </div>
+      <p class="page-text">Maya tried to act normal, but her mind ran fast.
+Are they trying to hurt me?
+Do they hate me?
+Are they laughing at me right now?
+Did I do something wrong?
+Her thoughts felt like a swarm of tiny bees.</p>
+    </section>
+
+    <section class="page-card" id="p8" data-page="8">
+      <div class="page-head">
+        <span class="page-num">Page 8</span>
+        <a class="page-anchor" href="#p8">#p8</a>
+      </div>
+      <p class="page-text">At lunch, Maya sat with Lila and Tessa, but she kept looking at the other table.
+She wanted to wave.
+Then she imagined Lila's face.
+Maya's chest tightened again.
+She didn't wave.</p>
+    </section>
+
+    <section class="page-card" id="p9" data-page="9">
+      <div class="page-head">
+        <span class="page-num">Page 9</span>
+        <a class="page-anchor" href="#p9">#p9</a>
+      </div>
+      <p class="page-text">After school, Maya told her older brother, Jay, "Everyone is judging me."
+Jay didn't laugh. He just listened.
+Then he said, "Want to try a little experiment?"
+Maya shrugged. "I guess."</p>
+    </section>
+
+    <section class="page-card" id="p10" data-page="10">
+      <div class="page-head">
+        <span class="page-num">Page 10</span>
+        <a class="page-anchor" href="#p10">#p10</a>
+      </div>
+      <p class="page-text">Jay said, "Close your eyes and imagine a spotlight on you at school."
+Maya did.
+Her face felt hot.
+Jay asked, "How many people are looking at the spotlight?"
+Maya said, "Everyone."</p>
+    </section>
+
+    <section class="page-card" id="p11" data-page="11">
+      <div class="page-head">
+        <span class="page-num">Page 11</span>
+        <a class="page-anchor" href="#p11">#p11</a>
+      </div>
+      <p class="page-text">Jay said, "Now imagine every kid has their own spotlight."
+Maya frowned. "That's too many spotlights."
+Jay nodded. "Exactly. Most kids are busy under their own."
+Maya didn't know if she believed him, but something about it sounded… possible.</p>
+    </section>
+
+    <section class="page-card" id="p12" data-page="12">
+      <div class="page-head">
+        <span class="page-num">Page 12</span>
+        <a class="page-anchor" href="#p12">#p12</a>
+      </div>
+      <p class="page-text">The next day, Maya walked into class and listened for the strings.
+They were there again.
+"Don't embarrass yourself."
+"Don't lose your friends."
+"Don't let them hurt you."
+Maya whispered inside her mind:
+"Hello, strings."</p>
+    </section>
+
+    <section class="page-card" id="p13" data-page="13">
+      <div class="page-head">
+        <span class="page-num">Page 13</span>
+        <a class="page-anchor" href="#p13">#p13</a>
+      </div>
+      <p class="page-text">During group work, a boy named Connor said, "Maya, you're so serious."
+A few kids laughed.
+Maya's face got warm.
+Her "hurt string" tugged hard and whispered:
+"Danger. They're attacking you."</p>
+    </section>
+
+    <section class="page-card" id="p14" data-page="14">
+      <div class="page-head">
+        <span class="page-num">Page 14</span>
+        <a class="page-anchor" href="#p14">#p14</a>
+      </div>
+      <p class="page-text">Maya remembered Jay's experiment.
+She looked at Connor.
+He wasn't staring like a villain in a movie.
+He was smiling like he was trying to be funny.
+But Maya didn't know if it was friendly funny or mean funny.</p>
+    </section>
+
+    <section class="page-card" id="p15" data-page="15">
+      <div class="page-head">
+        <span class="page-num">Page 15</span>
+        <a class="page-anchor" href="#p15">#p15</a>
+      </div>
+      <p class="page-text">So Maya tried a new kind of question.
+Not out loud.
+Inside.
+She asked:
+"Is this harm… or is this noise?"</p>
+    </section>
+
+    <section class="page-card" id="p16" data-page="16">
+      <div class="page-head">
+        <span class="page-num">Page 16</span>
+        <a class="page-anchor" href="#p16">#p16</a>
+      </div>
+      <p class="page-text">Maya watched carefully.
+Connor wasn't looking at her like he wanted to crush her.
+He turned to his friend and said, "Bro, I'm starving. I forgot my snack."
+Then he said, "Do you guys think our project will be boring?"
+He looked worried.
+Maya noticed something:
+Connor wasn't living in Maya's spotlight.
+He was living in his own.</p>
+    </section>
+
+    <section class="page-card" id="p17" data-page="17">
+      <div class="page-head">
+        <span class="page-num">Page 17</span>
+        <a class="page-anchor" href="#p17">#p17</a>
+      </div>
+      <p class="page-text">Maya felt something loosen.
+Maybe Connor's comment wasn't a plan to hurt her.
+Maybe it was a joke that landed wrong.
+Maya didn't have to like it.
+But she didn't have to treat it like an emergency either.</p>
+    </section>
+
+    <section class="page-card" id="p18" data-page="18">
+      <div class="page-head">
+        <span class="page-num">Page 18</span>
+        <a class="page-anchor" href="#p18">#p18</a>
+      </div>
+      <p class="page-text">At recess, Maya heard two girls teasing each other:
+"You're such a weirdo!" one said, laughing.
+"Yeah, and you're the queen of weirdos!" the other said.
+They both laughed more.
+Maya blinked.
+They weren't crying.
+They weren't shrinking.
+They looked… close.</p>
+    </section>
+
+    <section class="page-card" id="p19" data-page="19">
+      <div class="page-head">
+        <span class="page-num">Page 19</span>
+        <a class="page-anchor" href="#p19">#p19</a>
+      </div>
+      <p class="page-text">Maya realized something important:
+Sometimes teasing is a game people play with friends.
+Sometimes teasing is a weapon people use to harm.
+They can sound similar.
+But they feel different.</p>
+    </section>
+
+    <section class="page-card" id="p20" data-page="20">
+      <div class="page-head">
+        <span class="page-num">Page 20</span>
+        <a class="page-anchor" href="#p20">#p20</a>
+      </div>
+      <p class="page-text">That day, Maya made herself a simple "feel-check."
+Not a rule. Just a helper.
+If it makes someone smaller, it might be harm.
+If everyone is safe and laughing, it might be banter.
+And if she wasn't sure, she could wait and watch.</p>
+    </section>
+
+    <section class="page-card" id="p21" data-page="21">
+      <div class="page-head">
+        <span class="page-num">Page 21</span>
+        <a class="page-anchor" href="#p21">#p21</a>
+      </div>
+      <p class="page-text">At lunch, Maya felt the friend-strings again.
+"Stay loyal."
+"Don't leave."
+"Don't get replaced."
+Maya looked at Lila and Tessa.
+They were talking about a TV show.
+They weren't scanning the room to see if Maya was loyal.
+They were just… eating.</p>
+    </section>
+
+    <section class="page-card" id="p22" data-page="22">
+      <div class="page-head">
+        <span class="page-num">Page 22</span>
+        <a class="page-anchor" href="#p22">#p22</a>
+      </div>
+      <p class="page-text">Maya realized another thing:
+Sometimes the fear of losing friends is louder than friends themselves.
+The fear-string was trying to protect her.
+But it was guessing.</p>
+    </section>
+
+    <section class="page-card" id="p23" data-page="23">
+      <div class="page-head">
+        <span class="page-num">Page 23</span>
+        <a class="page-anchor" href="#p23">#p23</a>
+      </div>
+      <p class="page-text">Maya did something small.
+She didn't switch tables.
+She didn't announce anything.
+She just said, "Hey, after we eat, can we go say hi to the new kids together?"
+Lila shrugged. "Sure."
+Tessa said, "Okay. Why not?"
+Maya's chest felt lighter.</p>
+    </section>
+
+    <section class="page-card" id="p24" data-page="24">
+      <div class="page-head">
+        <span class="page-num">Page 24</span>
+        <a class="page-anchor" href="#p24">#p24</a>
+      </div>
+      <p class="page-text">When they walked over, Maya felt nervous.
+Her "judgment string" whispered:
+"They'll think you're weird."
+But Maya noticed the new kids were talking about their own stuff:
+A video game.
+A math test.
+A soccer game.
+They weren't waiting to judge Maya.
+They were busy being themselves.</p>
+    </section>
+
+    <section class="page-card" id="p25" data-page="25">
+      <div class="page-head">
+        <span class="page-num">Page 25</span>
+        <a class="page-anchor" href="#p25">#p25</a>
+      </div>
+      <p class="page-text">One of the new kids, Rina, smiled and said, "Hey, want to sit with us tomorrow too?"
+Maya's friend-strings tugged again.
+But now Maya could hear what they really were:
+Old helpers trying to keep her safe.
+Not bosses.</p>
+    </section>
+
+    <section class="page-card" id="p26" data-page="26">
+      <div class="page-head">
+        <span class="page-num">Page 26</span>
+        <a class="page-anchor" href="#p26">#p26</a>
+      </div>
+      <p class="page-text">Later that week, Connor said again, "Maya, you're serious!"
+This time Maya smiled a little and said, "Yeah, I am. But I'm also funny sometimes."
+Connor laughed. "Okay, fair."
+It felt different.
+Maya felt the difference:
+Not harm. Not danger.
+Just awkward banter that could be shaped.</p>
+    </section>
+
+    <section class="page-card" id="p27" data-page="27">
+      <div class="page-head">
+        <span class="page-num">Page 27</span>
+        <a class="page-anchor" href="#p27">#p27</a>
+      </div>
+      <p class="page-text">Then one day, a kid said something truly mean.
+"You don't belong here," he snapped.
+Maya's body tightened.
+This time, it wasn't just a tug.
+It felt like a shove.
+Maya knew the difference.
+This was harm.</p>
+    </section>
+
+    <section class="page-card" id="p28" data-page="28">
+      <div class="page-head">
+        <span class="page-num">Page 28</span>
+        <a class="page-anchor" href="#p28">#p28</a>
+      </div>
+      <p class="page-text">Maya didn't try to become smaller.
+She didn't try to pretend it was fine.
+She walked to her teacher and said calmly,
+"That wasn't okay. I need help."
+Her strings were quiet while she spoke.
+Because this time the helper was right.</p>
+    </section>
+
+    <section class="page-card" id="p29" data-page="29">
+      <div class="page-head">
+        <span class="page-num">Page 29</span>
+        <a class="page-anchor" href="#p29">#p29</a>
+      </div>
+      <p class="page-text">That night, Maya told Jay, "I think my strings were trying to protect me from everything."
+Jay nodded. "That's what strings do."
+Maya said, "But not everything is dangerous."
+Jay smiled. "And not everything is safe."
+Maya nodded. "I'm learning the difference."</p>
+    </section>
+
+    <section class="page-card" id="p30" data-page="30">
+      <div class="page-head">
+        <span class="page-num">Page 30</span>
+        <a class="page-anchor" href="#p30">#p30</a>
+      </div>
+      <p class="page-text">Maya went to bed feeling something new.
+Not perfect.
+But clearer.
+She could make new friends without leaving old ones.
+She could hear teasing without making it a disaster.
+She could tell the difference between banter and harm.
+And when her strings tugged, she could listen without being pulled.
+The end.</p>
+    </section>
+
+    <div class="reader-footer" aria-label="End controls">
+      <span class="page-pill"><span class="page-dot"></span><span id="where2">Page 1 of 30</span></span>
+      <div class="btn-group">
+        <button class="btn" id="prevBtn2" type="button">Previous</button>
+        <button class="btn btn-primary" id="nextBtn2" type="button">Next</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  (function(){
+    const pages = Array.from(document.querySelectorAll(".page-card"));
+    const total = pages.length;
+
+    const where = document.getElementById("where");
+    const where2 = document.getElementById("where2");
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn2 = document.getElementById("prevBtn2");
+    const nextBtn2 = document.getElementById("nextBtn2");
+
+    const modePage = document.getElementById("modePage");
+    const modeScroll = document.getElementById("modeScroll");
+
+    const toc = document.getElementById("toc");
+    const tocBtn = document.getElementById("tocBtn");
+    const tocGrid = document.getElementById("tocGrid");
+    const printBtn = document.getElementById("printBtn");
+
+    let mode = "page";
+    let current = 1;
+
+    function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+
+    function setMode(nextMode){
+      mode = nextMode;
+      document.body.setAttribute("data-mode", mode);
+      modePage.setAttribute("aria-pressed", mode === "page" ? "true" : "false");
+      modeScroll.setAttribute("aria-pressed", mode === "scroll" ? "true" : "false");
+
+      if(mode === "scroll"){
+        pages.forEach(p => p.classList.remove("is-current"));
+        const el = document.getElementById("p" + current);
+        if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        render();
+      }
+    }
+
+    function render(){
+      current = clamp(current, 1, total);
+      pages.forEach(p => p.classList.toggle("is-current", Number(p.dataset.page) === current));
+      where.textContent = "Page " + current + " of " + total;
+      where2.textContent = "Page " + current + " of " + total;
+
+      prevBtn.disabled = current === 1;
+      prevBtn2.disabled = current === 1;
+      nextBtn.disabled = current === total;
+      nextBtn2.disabled = current === total;
+
+      if(mode === "page"){
+        const el = document.getElementById("p" + current);
+        if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      const hash = "#p" + current;
+      if(location.hash !== hash){
+        history.replaceState(null, "", hash);
+      }
+    }
+
+    function go(n){
+      current = clamp(n, 1, total);
+      if(mode === "scroll"){
+        const el = document.getElementById("p" + current);
+        if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        where.textContent = "Page " + current + " of " + total;
+        where2.textContent = "Page " + current + " of " + total;
+        history.replaceState(null, "", "#p" + current);
+      } else {
+        render();
+      }
+    }
+
+    function next(){ go(current + 1); }
+    function prev(){ go(current - 1); }
+
+    // Build TOC
+    for(let i = 1; i <= total; i++){
+      const a = document.createElement("a");
+      a.href = "#p" + i;
+      a.textContent = i;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        go(i);
+        if(toc.open) toc.open = false;
+      });
+      tocGrid.appendChild(a);
+    }
+
+    // Bind buttons
+    prevBtn.addEventListener("click", prev);
+    nextBtn.addEventListener("click", next);
+    prevBtn2.addEventListener("click", prev);
+    nextBtn2.addEventListener("click", next);
+
+    modePage.addEventListener("click", () => setMode("page"));
+    modeScroll.addEventListener("click", () => setMode("scroll"));
+
+    tocBtn.addEventListener("click", () => { toc.open = !toc.open; });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    // Keyboard navigation
+    window.addEventListener("keydown", (e) => {
+      if(mode !== "page") return;
+      if(e.key === "ArrowRight") next();
+      if(e.key === "ArrowLeft") prev();
+    });
+
+    // Deep link on load
+    function pageFromHash(){
+      const m = (location.hash || "").match(/^#p(\d+)$/);
+      if(!m) return 1;
+      const n = Number(m[1]);
+      return Number.isFinite(n) ? clamp(n, 1, total) : 1;
+    }
+
+    current = pageFromHash();
+    setMode("page");
+    render();
+
+    // Handle hash changes
+    window.addEventListener("hashchange", () => {
+      const n = pageFromHash();
+      go(n);
+    });
+
+    // In scroll mode, update current when scrolling near a page top
+    let scrollTick = null;
+    window.addEventListener("scroll", () => {
+      if(mode !== "scroll") return;
+      if(scrollTick) return;
+      scrollTick = requestAnimationFrame(() => {
+        scrollTick = null;
+        const y = window.scrollY + 140;
+        let best = 1;
+        for(const p of pages){
+          const r = p.getBoundingClientRect();
+          const top = r.top + window.scrollY;
+          if(top <= y) best = Number(p.dataset.page);
+        }
+        if(best !== current){
+          current = best;
+          where.textContent = "Page " + current + " of " + total;
+          where2.textContent = "Page " + current + " of " + total;
+          history.replaceState(null, "", "#p" + current);
+        }
+      });
+    }, { passive: true });
+
+  })();
+</script>
+</body>
+</html>
