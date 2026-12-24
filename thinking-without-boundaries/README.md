@@ -27,4 +27,4 @@ A way of looking at how attention, desire and identity shape what we experience,
 
 ## If you change the stories
 
-They are written for children, so a person reviews every change before it goes in, especially anything about loss, trauma or identity. Translations need a fluent reader. The characters are fictional: never add a real child's name, school or experience.
+They are written for children, so a person reviews every change before it goes in, especially anything about loss, trauma or identity. Translations need a fluent reader. The characters are fictional and stay fictional.
